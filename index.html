@@ -1,14 +1,745 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Orbitalmodell</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Das Atom als Orbitalmodell – Titus Wagner</title>
+<meta name="description" content="Das Atom als Orbitalmodell: Quantenzahlen, Hund’sche Regel, σ- und π-Bindungen und Hybridisierung, erklärt mit interaktiven 3D-Modellen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Literata:opsz,wght@7..72,400;7..72,500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #12142e;
+    --bg2: #1a1d48;
+    --ink: #ecebff;
+    --muted: #a9acd9;
+    --line: #2f3370;
+    --amber: #ffb454;
+    --cyan: #4fd1e0;
+    --violet: #c68bff;
+    --head: "Bricolage Grotesque", "Trebuchet MS", system-ui, sans-serif;
+    --body: "Literata", Georgia, "Times New Roman", serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: 1.05rem;
+    line-height: 1.7;
+  }
+  h1, h2, h3 { font-family: var(--head); font-weight: 700; margin: 0; }
+  h1 { font-size: clamp(2.5rem, 6.4vw, 4.6rem); line-height: 1.02; letter-spacing: -0.02em; }
+  h2 { font-size: clamp(1.7rem, 3.6vw, 2.5rem); line-height: 1.1; letter-spacing: -0.01em; margin-bottom: 1rem; }
+  h3 { font-size: 1.25rem; line-height: 1.25; margin-bottom: 0.5rem; }
+  p { margin: 0 0 1rem; max-width: 60ch; }
+  a { color: var(--amber); text-underline-offset: 3px; }
+  sub { line-height: 0; }
+  :focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; border-radius: 4px; }
+
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+  /* Kopfzeile */
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 0; }
+  .brand { font-family: var(--head); font-weight: 700; font-size: 1.1rem; color: var(--ink); text-decoration: none; }
+  .top nav { display: flex; gap: 22px; font-family: var(--head); font-weight: 500; font-size: 0.95rem; }
+  .top nav a { color: var(--muted); text-decoration: none; }
+  .top nav a:hover { color: var(--ink); }
+  @media (max-width: 760px) { .top nav { display: none; } }
+
+  /* Buttons */
+  .btn {
+    display: inline-block; font-family: var(--head); font-weight: 700; font-size: 1rem;
+    padding: 12px 22px; border-radius: 999px; text-decoration: none;
+    border: 2px solid var(--amber); color: var(--amber); background: transparent;
+    cursor: pointer; transition: background 0.15s, color 0.15s;
+  }
+  .btn:hover { background: rgba(255,180,84,0.14); }
+  .btn.primary { background: var(--amber); color: #1b1630; }
+  .btn.primary:hover { background: #ffc674; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 1.6rem; }
+
+  /* Hero */
+  .hero { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 32px; align-items: center; padding: 24px 0 72px; }
+  .hero .lead { font-size: 1.2rem; margin-top: 1.4rem; color: var(--muted); }
+  .hero .lead strong { color: var(--ink); font-weight: 500; }
+  .hero .stage { background: none; border: 0; }
+  @media (max-width: 860px) { .hero { grid-template-columns: 1fr; } }
+
+  /* Abschnitte */
+  section.block { padding: 72px 0; border-top: 1px solid var(--line); }
+  .split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 56px; align-items: center; }
+  .split.rev { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); }
+  .split.rev .text { order: 2; }
+  @media (max-width: 860px) {
+    .split, .split.rev { grid-template-columns: 1fr; gap: 28px; }
+    .split.rev .text { order: 0; }
+    section.block { padding: 52px 0; }
+  }
+
+  /* 3D-Bühne */
+  .stage {
+    position: relative; aspect-ratio: 1 / 1; width: 100%; max-height: 600px;
+    border-radius: 24px; border: 1px solid var(--line);
+    background: radial-gradient(circle at 50% 45%, #242869 0%, #151839 72%);
+    overflow: hidden;
+  }
+  .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; cursor: grab; }
+  .stage canvas:active { cursor: grabbing; }
+  .stage .nogl { display: none; position: absolute; inset: 0; align-items: center; justify-content: center; padding: 24px; text-align: center; color: var(--muted); }
+  .stage.nogl-on .nogl { display: flex; }
+  .viewer-col { min-width: 0; }
+  .hint { font-size: 0.9rem; color: var(--muted); margin: 12px 0 0; max-width: none; }
+
+  /* Auswahl-Buttons */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; }
+  .chip {
+    font-family: var(--head); font-weight: 500; font-size: 0.95rem; color: var(--ink);
+    background: transparent; border: 1.5px solid var(--line); border-radius: 999px;
+    padding: 8px 16px; cursor: pointer; transition: background 0.15s, border-color 0.15s;
+  }
+  .chip:hover { border-color: var(--muted); }
+  .chip[aria-pressed="true"] { background: var(--amber); border-color: var(--amber); color: #1b1630; font-weight: 700; }
+
+  /* Legende */
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 14px 0 0; padding: 0; list-style: none; font-size: 0.88rem; color: var(--muted); }
+  .legend li { display: flex; align-items: center; gap: 7px; }
+  .legend i { width: 12px; height: 12px; border-radius: 50%; background: var(--c); display: inline-block; }
+
+  /* Quantenzahlen */
+  dl.qn { margin: 1.4rem 0 0; display: grid; grid-template-columns: 3.2rem 1fr; gap: 14px 12px; }
+  dl.qn dt { font-family: var(--head); font-weight: 700; font-size: 1.7rem; line-height: 1.1; color: var(--amber); font-style: italic; }
+  dl.qn dd { margin: 0; }
+  dl.qn dd b { font-family: var(--head); font-weight: 700; }
+  .example { margin-top: 1.6rem; padding-left: 16px; border-left: 3px solid var(--cyan); max-width: 56ch; }
+  .example p { margin: 0; }
+
+  /* Hund'sche Regel */
+  .boxes { display: flex; gap: 12px; margin: 18px 0 6px; }
+  .box {
+    width: 84px; height: 96px; border: 2px solid var(--line); border-radius: 10px;
+    display: flex; align-items: center; justify-content: center; gap: 2px;
+    font-family: var(--head); font-weight: 700; font-size: 2.2rem; background: rgba(255,255,255,0.03);
+  }
+  .box .up { color: var(--amber); }
+  .box .down { color: var(--cyan); }
+  .box-labels { display: flex; gap: 12px; font-family: var(--head); color: var(--muted); font-size: 0.95rem; }
+  .box-labels span { width: 84px; text-align: center; }
+  .status { min-height: 3.4em; margin-top: 14px; }
+
+  /* Details (Lösungen) */
+  details { margin-top: 0.4rem; max-width: 60ch; }
+  summary { cursor: pointer; font-family: var(--head); font-weight: 700; color: var(--amber); }
+  details p { margin-top: 0.6rem; }
+  .caption { margin-top: 18px; min-height: 12em; }
+
+  /* Fußzeile */
+  footer { border-top: 1px solid var(--line); padding: 44px 0 56px; color: var(--muted); font-size: 0.95rem; }
+  footer .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; }
+  footer h3 { color: var(--ink); font-size: 1.05rem; }
+  footer ul { margin: 0; padding: 0; list-style: none; }
+  footer li { margin-bottom: 6px; }
+  footer .copy { margin-top: 32px; color: var(--ink); }
+  @media (max-width: 760px) { footer .cols { grid-template-columns: 1fr; } }
+</style>
 </head>
 <body>
-  <h1>Orbitalmodell – Mara Vandersee</h1>
-  <a href="Orbitalmodel_Mara_Vandersee.pptx" download>
-    <button type="button">Präsentation herunterladen</button>
-  </a>
+
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="#oben">Orbitalmodell</a>
+    <nav aria-label="Abschnitte">
+      <a href="#modelle">Bohr und Orbitale</a>
+      <a href="#quantenzahlen">Quantenzahlen</a>
+      <a href="#fuellen">Elektronen verteilen</a>
+      <a href="#bindungen">Bindungen</a>
+    </nav>
+  </header>
+
+  <!-- Hero -->
+  <div class="hero" id="oben">
+    <div>
+      <h1>Das Atom als Orbitalmodell</h1>
+      <p class="lead">Elektronen kreisen nicht auf festen Bahnen. Sie halten sich mit bestimmter Wahrscheinlichkeit in Wolken auf, den <strong>Orbitalen</strong>. Diese Seite fasst den Vortrag von Titus Wagner und Mara Vandersee zusammen.</p>
+      <div class="actions">
+        <a class="btn primary" href="Orbitalmodel_Mara_Vandersee.pptx" download>Präsentation herunterladen</a>
+        <a class="btn" href="https://talos-val.github.io/project-data" target="_blank" rel="noopener">Weitere Projektdaten</a>
+      </div>
+    </div>
+    <div>
+      <div class="stage" id="stage-hero">
+        <canvas id="cv-hero" tabindex="0" aria-label="3D-Modell eines p-Orbitals als Punktwolke. Ziehen oder Pfeiltasten drehen das Modell."></canvas>
+        <div class="nogl">Die 3D-Ansicht braucht WebGL.</div>
+      </div>
+      <p class="hint">2p-Orbital: Jeder Punkt ist ein möglicher Aufenthaltsort des Elektrons. Ziehen zum Drehen.</p>
+      <ul class="legend">
+        <li><i style="--c:#ffb454"></i>Phase +</li>
+        <li><i style="--c:#4fd1e0"></i>Phase −</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<main>
+  <!-- Bohr vs. Orbital -->
+  <section class="block" id="modelle">
+    <div class="wrap split">
+      <div class="text">
+        <h2>Vom Bohrmodell zum Orbitalmodell</h2>
+        <p>Im <b>Bohrmodell</b> sitzen die Elektronen auf Schalen. Das äußerste Elektron heißt Valenzelektron, und jede Schale fasst eine Höchstzahl: zwei in der ersten, acht in der zweiten, und so weiter. Das Bild ist anschaulich, aber sehr ungenau und im Grunde falsch.</p>
+        <p>Das <b>Orbitalmodell</b> beschreibt stattdessen Wahrscheinlichkeitswolken. Sie haben verschiedene Formen, und zu jeder Kombination von Quantenzahlen gehört ein eigenes Orbital.</p>
+        <ul class="chips" id="chips-model" aria-label="Modell wählen">
+          <li><button class="chip" type="button" data-k="bohr" aria-pressed="true">Bohr (Natrium)</button></li>
+          <li><button class="chip" type="button" data-k="orb" aria-pressed="false">Orbitale</button></li>
+        </ul>
+      </div>
+      <div class="viewer-col">
+        <div class="stage">
+          <canvas id="cv-model" tabindex="0" aria-label="3D-Modell: Bohrmodell von Natrium oder Orbitalwolken. Ziehen oder Pfeiltasten drehen das Modell."></canvas>
+          <div class="nogl">Die 3D-Ansicht braucht WebGL.</div>
+        </div>
+        <p class="hint" id="hint-model" aria-live="polite">Natrium mit 2, 8 und 1 Elektron auf den Schalen. Das einzelne Elektron außen ist das Valenzelektron.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quantenzahlen -->
+  <section class="block" id="quantenzahlen">
+    <div class="wrap split rev">
+      <div class="viewer-col">
+        <div class="stage">
+          <canvas id="cv-qn" tabindex="0" aria-label="3D-Modell eines s- oder p-Orbitals. Ziehen oder Pfeiltasten drehen das Modell."></canvas>
+          <div class="nogl">Die 3D-Ansicht braucht WebGL.</div>
+        </div>
+        <ul class="chips" id="chips-qn" aria-label="Orbital wählen">
+          <li><button class="chip" type="button" data-k="s" aria-pressed="false">s-Orbital</button></li>
+          <li><button class="chip" type="button" data-k="px" aria-pressed="false">p entlang x</button></li>
+          <li><button class="chip" type="button" data-k="py" aria-pressed="true">p entlang y</button></li>
+          <li><button class="chip" type="button" data-k="pz" aria-pressed="false">p entlang z</button></li>
+        </ul>
+        <p class="hint" id="hint-qn" aria-live="polite"></p>
+        <ul class="legend">
+          <li><i style="--c:#ffb454"></i>Phase +</li>
+          <li><i style="--c:#4fd1e0"></i>Phase −</li>
+        </ul>
+      </div>
+      <div class="text">
+        <h2>Vier Quantenzahlen pro Elektron</h2>
+        <p>Jedes Elektron hat vier Quantenzahlen. Zusammen legen sie fest, wo und wie es im Atom steckt.</p>
+        <dl class="qn">
+          <dt>n</dt>
+          <dd><b>Hauptquantenzahl.</b> Gibt das Energielevel und die Größe der Schale an.</dd>
+          <dt>l</dt>
+          <dd><b>Drehimpulsquantenzahl.</b> Bestimmt die Form des Orbitals.</dd>
+          <dt><i>m</i><sub>l</sub></dt>
+          <dd><b>Magnetische Quantenzahl.</b> Gibt die Ausrichtung im Raum an und läuft von −l bis +l.</dd>
+          <dt><i>m</i><sub>s</sub></dt>
+          <dd><b>Spinquantenzahl.</b> Beschreibt den Drehimpuls des Elektrons: −½ oder +½.</dd>
+        </dl>
+        <div class="example">
+          <p><b>Beispiel 3p²:</b> Energielevel 3, p-Orbital, zwei Elektronen. Eines davon hat die Quantenzahlen (3, p, 1, +½): ein Elektron auf Level 3 im p-Orbital entlang der y-Achse mit Up-Spin.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Elektronen verteilen -->
+  <section class="block" id="fuellen">
+    <div class="wrap">
+      <h2>Wie teile ich Elektronen auf?</h2>
+      <p>Die 2p-Schale hat Platz für sechs Elektronen: zwei pro Orbital, und es gibt drei Orbitale, eines je Achse. Nach der <b>Hund’schen Regel</b> besetzt man zuerst alle energetisch gleichen Orbitale mit demselben Spin (Up oder Down). Erst danach kommt jeweils der andere Spin dazu.</p>
+      <div class="boxes" id="boxes" role="img" aria-label="Drei Kästchen für die Orbitale p x, p y und p z"></div>
+      <div class="box-labels"><span>p<sub>x</sub></span><span>p<sub>y</sub></span><span>p<sub>z</sub></span></div>
+      <p class="status" id="hund-status" aria-live="polite"></p>
+      <div class="actions" style="margin-top:0">
+        <button class="btn primary" type="button" id="hund-add">Elektron hinzufügen</button>
+        <button class="btn" type="button" id="hund-reset">Zurücksetzen</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bindungen -->
+  <section class="block" id="bindungen">
+    <div class="wrap split">
+      <div class="text">
+        <h2>Wie Bindungen entstehen</h2>
+        <p>Wähle ein Molekül und dreh das Modell. Die Übungen am Ende der Reihe stammen aus dem Vortrag: Überlege zuerst selbst, dann klappe die Lösung auf.</p>
+        <ul class="chips" id="chips-bond" aria-label="Molekül wählen">
+          <li><button class="chip" type="button" data-k="h2" aria-pressed="true">H₂</button></li>
+          <li><button class="chip" type="button" data-k="ch4" aria-pressed="false">CH₄</button></li>
+          <li><button class="chip" type="button" data-k="c2h4" aria-pressed="false">C₂H₄</button></li>
+          <li><button class="chip" type="button" data-k="h2o" aria-pressed="false">H₂O</button></li>
+          <li><button class="chip" type="button" data-k="ch2o" aria-pressed="false">CH₂O</button></li>
+          <li><button class="chip" type="button" data-k="c6h6" aria-pressed="false">C₆H₆</button></li>
+        </ul>
+        <div class="caption" id="bond-caption" aria-live="polite"></div>
+      </div>
+      <div class="viewer-col">
+        <div class="stage">
+          <canvas id="cv-bond" tabindex="0" aria-label="3D-Modell eines Moleküls mit seinen Orbitalen. Ziehen oder Pfeiltasten drehen das Modell."></canvas>
+          <div class="nogl">Die 3D-Ansicht braucht WebGL.</div>
+        </div>
+        <ul class="legend">
+          <li><i style="--c:#f5f5ff"></i>H</li>
+          <li><i style="--c:#9aa0d8"></i>C</li>
+          <li><i style="--c:#ff6b6b"></i>O</li>
+          <li><i style="--c:#ffb454"></i>Orbital, Phase +</li>
+          <li><i style="--c:#4fd1e0"></i>Orbital, Phase −</li>
+          <li><i style="--c:#c68bff"></i>freies Elektronenpaar</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <h3>Mehr zum Projekt</h3>
+        <ul>
+          <li><a href="https://talos-val.github.io/project-data" target="_blank" rel="noopener">talos-val.github.io/project-data</a></li>
+          <li><a href="Orbitalmodel_Mara_Vandersee.pptx" download>Präsentation (PPTX) herunterladen</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Quellen und Mitwirkende</h3>
+        <ul>
+          <li><a href="https://sci-draw.com/de/bohr-model-maker" target="_blank" rel="noopener">sci-draw.com: Bohr Model Maker</a></li>
+          <li><a href="https://www.abiweb.de/physik-atomphysik-kernphysik/atommodelle/moderne-atommodelle-der-quantenmechanik/das-orbitalmodell.html" target="_blank" rel="noopener">abiweb.de: Das Orbitalmodell</a></li>
+          <li><a href="https://www.chem.ucla.edu/~harding/IGOC/P/p_orbital.html" target="_blank" rel="noopener">chem.ucla.edu: p-Orbitale</a></li>
+          <li><a href="https://chem.libretexts.org/Bookshelves/Physical_and_Theoretical_Chemistry_Textbook_Maps/Supplemental_Modules_%28Physical_and_Theoretical_Chemistry%29/Quantum_Mechanics/09._The_Hydrogen_Atom/Atomic_Theory/Electrons_in_Atoms/Electronic_Orbitals" target="_blank" rel="noopener">LibreTexts: Electronic Orbitals</a></li>
+          <li>Leonard Münchenbach, Peter Henley Smith, Titus Wagner, Mara Vandersee</li>
+        </ul>
+      </div>
+    </div>
+    <p class="copy">&copy; 2026 Titus Wagner</p>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var COL = { amber: 0xffb454, cyan: 0x4fd1e0, violet: 0xc68bff, H: 0xf5f5ff, C: 0x9aa0d8, O: 0xff6b6b, nuc: 0xff8a8a, line: 0x4a4f9a, stick: 0xbfc3ee };
+  function V(x, y, z) { return new THREE.Vector3(x, y, z); }
+
+  /* ---------- Hilfsfunktionen für Geometrie ---------- */
+  var spriteTex = (function () {
+    var c = document.createElement("canvas"); c.width = c.height = 64;
+    var x = c.getContext("2d");
+    var g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+    g.addColorStop(0, "rgba(255,255,255,1)");
+    g.addColorStop(0.45, "rgba(255,255,255,0.6)");
+    g.addColorStop(1, "rgba(255,255,255,0)");
+    x.fillStyle = g; x.fillRect(0, 0, 64, 64);
+    return new THREE.CanvasTexture(c);
+  })();
+
+  function cloud(kind, n, scale, size) {
+    var L = kind === "s" ? 4 : 11;
+    var pos = new Float32Array(n * 3), col = new Float32Array(n * 3);
+    var i = 0, tries = 0, a, rho, sign, b, r, x, y, z;
+    while (i < n && tries < 6000000) {
+      tries++;
+      x = (Math.random() * 2 - 1) * L; y = (Math.random() * 2 - 1) * L; z = (Math.random() * 2 - 1) * L;
+      r = Math.sqrt(x * x + y * y + z * z);
+      sign = 1;
+      if (kind === "s") { rho = Math.exp(-2 * r); }
+      else {
+        a = kind === "px" ? x : (kind === "py" ? y : z);
+        rho = a * a * Math.exp(-r) / 0.5413;
+        sign = a >= 0 ? 1 : -1;
+      }
+      if (Math.random() < rho) {
+        pos[i * 3] = x * scale; pos[i * 3 + 1] = y * scale; pos[i * 3 + 2] = z * scale;
+        b = 0.65 + Math.random() * 0.35;
+        if (sign > 0) { col[i * 3] = 1.0 * b; col[i * 3 + 1] = 0.71 * b; col[i * 3 + 2] = 0.33 * b; }
+        else { col[i * 3] = 0.31 * b; col[i * 3 + 1] = 0.82 * b; col[i * 3 + 2] = 0.88 * b; }
+        i++;
+      }
+    }
+    var geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(pos.subarray(0, i * 3), 3));
+    geo.setAttribute("color", new THREE.BufferAttribute(col.subarray(0, i * 3), 3));
+    return new THREE.Points(geo, new THREE.PointsMaterial({
+      size: size, map: spriteTex, vertexColors: true, transparent: true, opacity: 0.92, depthWrite: false
+    }));
+  }
+
+  function nucleus(r) {
+    return new THREE.Mesh(new THREE.SphereGeometry(r || 0.07, 16, 12), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+  }
+  function axes(len) {
+    var p = [V(-len, 0, 0), V(len, 0, 0), V(0, -len, 0), V(0, len, 0), V(0, 0, -len), V(0, 0, len)];
+    return new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(p),
+      new THREE.LineBasicMaterial({ color: COL.line, transparent: true, opacity: 0.7 }));
+  }
+  function atom(color, r, pos) {
+    var m = new THREE.Mesh(new THREE.SphereGeometry(r, 32, 24), new THREE.MeshPhongMaterial({ color: color, shininess: 50 }));
+    m.position.copy(pos); return m;
+  }
+  function stick(a, b) {
+    var d = b.clone().sub(a), len = d.length();
+    var m = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, len, 10), new THREE.MeshPhongMaterial({ color: COL.stick }));
+    m.position.copy(a).add(b).multiplyScalar(0.5);
+    m.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize());
+    return m;
+  }
+  function glass(color, opacity) {
+    return new THREE.MeshPhongMaterial({ color: color, transparent: true, opacity: opacity, shininess: 60, depthWrite: false, side: THREE.DoubleSide });
+  }
+  /* Orbitallappen: Spitze am Kern, Bauch bei etwa 60 % der Länge */
+  function lobe(origin, dir, L, W, color, opacity) {
+    var pts = [], i, u;
+    for (i = 0; i <= 40; i++) { u = i / 40; pts.push(new THREE.Vector2(W * Math.sin(Math.PI * Math.pow(u, 1.4)), L * u)); }
+    var m = new THREE.Mesh(new THREE.LatheGeometry(pts, 32), glass(color, opacity || 0.5));
+    m.quaternion.setFromUnitVectors(V(0, 1, 0), dir.clone().normalize());
+    m.position.copy(origin);
+    return m;
+  }
+  function dispose(o) {
+    o.traverse(function (c) {
+      if (c.geometry) c.geometry.dispose();
+      if (c.material) { (Array.isArray(c.material) ? c.material : [c.material]).forEach(function (m) { m.dispose(); }); }
+    });
+  }
+
+  /* ---------- Viewer ---------- */
+  var viewers = [];
+  function createViewer(canvas, opts) {
+    opts = opts || {};
+    var renderer;
+    try { renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true }); }
+    catch (e) { canvas.parentElement.classList.add("nogl-on"); return null; }
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    var scene = new THREE.Scene();
+    var camera = new THREE.PerspectiveCamera(opts.fov || 40, 1, 0.1, 100);
+    camera.position.z = opts.z || 7;
+    scene.add(new THREE.AmbientLight(0xffffff, 0.65));
+    var dl = new THREE.DirectionalLight(0xffffff, 0.9); dl.position.set(3, 4, 6); scene.add(dl);
+    var root = new THREE.Group(); scene.add(root);
+    var v = { visible: true, dragging: false, root: root, updater: null };
+
+    v.set = function (build) {
+      while (root.children.length) { var c = root.children[0]; root.remove(c); dispose(c); }
+      var r = build();
+      root.add(r.object);
+      v.updater = r.update || null;
+      root.rotation.set(r.tilt || 0, 0, 0);
+    };
+    var lw = 0, lh = 0;
+    v.resize = function () {
+      var w = canvas.clientWidth, h = canvas.clientHeight;
+      if (!w || !h || (w === lw && h === lh)) return;
+      lw = w; lh = h;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h; camera.updateProjectionMatrix();
+    };
+    v.render = function () { v.resize(); renderer.render(scene, camera); };
+
+    var lx = 0, ly = 0;
+    canvas.addEventListener("pointerdown", function (e) { v.dragging = true; lx = e.clientX; ly = e.clientY; try { canvas.setPointerCapture(e.pointerId); } catch (_) {} });
+    canvas.addEventListener("pointermove", function (e) {
+      if (!v.dragging) return;
+      root.rotation.y += (e.clientX - lx) * 0.01;
+      root.rotation.x = Math.max(-1.6, Math.min(1.6, root.rotation.x + (e.clientY - ly) * 0.01));
+      lx = e.clientX; ly = e.clientY;
+    });
+    function end() { v.dragging = false; }
+    canvas.addEventListener("pointerup", end);
+    canvas.addEventListener("pointercancel", end);
+    canvas.addEventListener("keydown", function (e) {
+      var k = e.key;
+      if (k === "ArrowLeft") root.rotation.y -= 0.15;
+      else if (k === "ArrowRight") root.rotation.y += 0.15;
+      else if (k === "ArrowUp") root.rotation.x = Math.max(-1.6, root.rotation.x - 0.15);
+      else if (k === "ArrowDown") root.rotation.x = Math.min(1.6, root.rotation.x + 0.15);
+      else return;
+      e.preventDefault();
+    });
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (en) { v.visible = en[0].isIntersecting; }).observe(canvas);
+    }
+    if ("ResizeObserver" in window) new ResizeObserver(function () { v.resize(); }).observe(canvas);
+    viewers.push(v);
+    return v;
+  }
+
+  var last = performance.now();
+  function frame(now) {
+    var dt = Math.min((now - last) / 1000, 0.05); last = now;
+    for (var i = 0; i < viewers.length; i++) {
+      var v = viewers[i];
+      if (!v.visible) continue;
+      if (!reduce && !v.dragging) v.root.rotation.y += dt * 0.3;
+      if (v.updater) v.updater(reduce ? 0 : now / 1000);
+      v.render();
+    }
+    requestAnimationFrame(frame);
+  }
+
+  /* ---------- Modelle ---------- */
+  function buildHero() {
+    var g = new THREE.Group();
+    g.add(cloud("py", 9000, 0.26, 0.05));
+    g.add(nucleus(0.06));
+    g.rotation.z = 0.5;
+    return { object: g, tilt: 0.3 };
+  }
+
+  function buildBohr() {
+    var g = new THREE.Group();
+    g.add(atom(COL.nuc, 0.32, V(0, 0, 0)));
+    var radii = [1.0, 1.75, 2.5], counts = [2, 8, 1], speeds = [0.9, 0.55, 0.35], els = [];
+    radii.forEach(function (R, s) {
+      var ring = new THREE.Mesh(new THREE.TorusGeometry(R, 0.012, 8, 128), new THREE.MeshBasicMaterial({ color: 0x6f74c4 }));
+      g.add(ring);
+      for (var k = 0; k < counts[s]; k++) {
+        var outer = s === 2;
+        var e = new THREE.Mesh(new THREE.SphereGeometry(outer ? 0.14 : 0.09, 16, 12),
+          new THREE.MeshPhongMaterial({ color: outer ? COL.amber : COL.cyan, shininess: 60 }));
+        e.userData = { R: R, a0: (k / counts[s]) * Math.PI * 2, sp: speeds[s] };
+        g.add(e); els.push(e);
+      }
+    });
+    function update(t) {
+      els.forEach(function (e) {
+        var a = e.userData.a0 + t * e.userData.sp;
+        e.position.set(Math.cos(a) * e.userData.R, Math.sin(a) * e.userData.R, 0);
+      });
+    }
+    update(0);
+    return { object: g, tilt: -0.95, update: update };
+  }
+
+  function buildOrbitals() {
+    var g = new THREE.Group();
+    g.add(cloud("s", 1800, 0.3, 0.045));
+    g.add(cloud("px", 2400, 0.17, 0.045));
+    g.add(cloud("py", 2400, 0.17, 0.045));
+    g.add(cloud("pz", 2400, 0.17, 0.045));
+    g.add(nucleus(0.05));
+    return { object: g, tilt: 0.35 };
+  }
+
+  function buildSelector(kind) {
+    var g = new THREE.Group();
+    if (kind === "s") g.add(cloud("s", 3500, 0.55, 0.05));
+    else g.add(cloud(kind, 7000, 0.22, 0.05));
+    g.add(axes(2.4));
+    g.add(nucleus(0.05));
+    return { object: g, tilt: 0.3 };
+  }
+
+  /* Bindungsmodelle */
+  function buildH2() {
+    var g = new THREE.Group();
+    [-0.45, 0.45].forEach(function (x) {
+      var s = new THREE.Mesh(new THREE.SphereGeometry(0.75, 40, 30), glass(COL.amber, 0.28));
+      s.position.set(x, 0, 0); g.add(s);
+      g.add(atom(COL.H, 0.1, V(x, 0, 0)));
+    });
+    var e1 = atom(COL.cyan, 0.07, V(0, 0, 0)), e2 = atom(COL.amber, 0.07, V(0, 0, 0));
+    g.add(e1); g.add(e2);
+    function update(t) {
+      e1.position.set(0.45 * Math.sin(2.1 * t), 0.3 * Math.sin(3.3 * t + 1), 0.3 * Math.sin(2.7 * t + 2));
+      e2.position.set(0.45 * Math.sin(1.7 * t + 3), 0.3 * Math.sin(2.9 * t + 4), 0.3 * Math.sin(3.1 * t));
+    }
+    update(0);
+    return { object: g, tilt: 0.25, update: update };
+  }
+
+  function buildCH4() {
+    var g = new THREE.Group();
+    g.add(atom(COL.C, 0.22, V(0, 0, 0)));
+    [V(1, 1, 1), V(1, -1, -1), V(-1, 1, -1), V(-1, -1, 1)].forEach(function (d) {
+      d = d.normalize();
+      g.add(lobe(V(0, 0, 0), d, 1.15, 0.4, COL.amber, 0.5));
+      var h = d.clone().multiplyScalar(1.6);
+      g.add(atom(COL.H, 0.17, h));
+      g.add(stick(V(0, 0, 0), h));
+    });
+    return { object: g, tilt: 0.3 };
+  }
+
+  function planarCarbon(g, c, toward, hdirs) {
+    g.add(atom(COL.C, 0.2, c));
+    toward.concat(hdirs).forEach(function (d) { g.add(lobe(c, d, 0.9, 0.3, COL.amber, 0.45)); });
+    hdirs.forEach(function (d) {
+      var h = c.clone().add(d.clone().multiplyScalar(1.1));
+      g.add(atom(COL.H, 0.14, h)); g.add(stick(c, h));
+    });
+    g.add(lobe(c, V(0, 0, 1), 1.05, 0.62, COL.amber, 0.45));
+    g.add(lobe(c, V(0, 0, -1), 1.05, 0.62, COL.cyan, 0.45));
+  }
+
+  function buildC2H4() {
+    var g = new THREE.Group(), a = 0.67;
+    [-1, 1].forEach(function (s) {
+      planarCarbon(g, V(s * a, 0, 0), [V(-s, 0, 0)], [V(s * 0.5, 0.866, 0), V(s * 0.5, -0.866, 0)]);
+    });
+    g.add(stick(V(-a, 0, 0), V(a, 0, 0)));
+    return { object: g, tilt: -1.0 };
+  }
+
+  function buildH2O() {
+    var g = new THREE.Group();
+    g.add(atom(COL.O, 0.26, V(0, 0, 0)));
+    [-1, 1].forEach(function (s) {
+      var d = V(s * 0.79, -0.612, 0);
+      var h = d.clone().multiplyScalar(1.35);
+      g.add(lobe(V(0, 0, 0), d, 1.0, 0.36, COL.amber, 0.5));
+      g.add(atom(COL.H, 0.16, h)); g.add(stick(V(0, 0, 0), h));
+    });
+    g.add(lobe(V(0, 0, 0), V(0, 0.6, 0.8), 0.95, 0.42, COL.violet, 0.5));
+    g.add(lobe(V(0, 0, 0), V(0, 0.6, -0.8), 0.95, 0.42, COL.violet, 0.5));
+    return { object: g, tilt: -0.5 };
+  }
+
+  function buildCH2O() {
+    var g = new THREE.Group();
+    var c = V(-0.62, 0, 0), o = V(0.62, 0, 0);
+    planarCarbon(g, c, [V(1, 0, 0)], [V(-0.5, 0.866, 0), V(-0.5, -0.866, 0)]);
+    g.add(atom(COL.O, 0.24, o));
+    g.add(lobe(o, V(-1, 0, 0), 0.9, 0.3, COL.amber, 0.45));
+    g.add(lobe(o, V(0.5, 0.866, 0), 0.9, 0.34, COL.violet, 0.5));
+    g.add(lobe(o, V(0.5, -0.866, 0), 0.9, 0.34, COL.violet, 0.5));
+    g.add(lobe(o, V(0, 0, 1), 1.05, 0.62, COL.amber, 0.45));
+    g.add(lobe(o, V(0, 0, -1), 1.05, 0.62, COL.cyan, 0.45));
+    g.add(stick(c, o));
+    return { object: g, tilt: -1.0 };
+  }
+
+  function buildC6H6() {
+    var g = new THREE.Group(), R = 1.4, k, a, c, h;
+    for (k = 0; k < 6; k++) {
+      a = k * Math.PI / 3;
+      c = V(R * Math.cos(a), R * Math.sin(a), 0);
+      h = V(2.45 * Math.cos(a), 2.45 * Math.sin(a), 0);
+      g.add(atom(COL.C, 0.2, c)); g.add(atom(COL.H, 0.14, h)); g.add(stick(c, h));
+      var a2 = (k + 1) * Math.PI / 3;
+      g.add(stick(c, V(R * Math.cos(a2), R * Math.sin(a2), 0)));
+    }
+    var up = new THREE.Mesh(new THREE.TorusGeometry(R, 0.42, 20, 72), glass(COL.amber, 0.4)); up.position.z = 0.6;
+    var dn = new THREE.Mesh(new THREE.TorusGeometry(R, 0.42, 20, 72), glass(COL.cyan, 0.4)); dn.position.z = -0.6;
+    g.add(up); g.add(dn);
+    g.scale.setScalar(0.85);
+    return { object: g, tilt: -1.0 };
+  }
+
+  /* ---------- Seite verdrahten ---------- */
+  function chips(id, onPick) {
+    var box = document.getElementById(id);
+    var btns = box.querySelectorAll("button");
+    function pick(k) {
+      btns.forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.k === k ? "true" : "false"); });
+      onPick(k);
+    }
+    btns.forEach(function (b) { b.addEventListener("click", function () { pick(b.dataset.k); }); });
+    return pick;
+  }
+
+  var hero = createViewer(document.getElementById("cv-hero"), { z: 7 });
+  if (hero) hero.set(buildHero);
+
+  var vModel = createViewer(document.getElementById("cv-model"), { z: 7.5 });
+  var modelHints = {
+    bohr: "Natrium mit 2, 8 und 1 Elektron auf den Schalen. Das einzelne Elektron außen ist das Valenzelektron.",
+    orb: "Kein fester Ort, sondern Wolken: ein kugelförmiges s-Orbital in der Mitte und drei hantelförmige p-Orbitale entlang der Achsen."
+  };
+  var pickModel = chips("chips-model", function (k) {
+    if (vModel) vModel.set(k === "bohr" ? buildBohr : buildOrbitals);
+    document.getElementById("hint-model").textContent = modelHints[k];
+  });
+  pickModel("bohr");
+
+  var vQn = createViewer(document.getElementById("cv-qn"), { z: 7 });
+  var qnHints = {
+    s: "l = 0: kugelförmig, ohne Vorzugsrichtung. Es gibt nur ein s-Orbital pro Schale.",
+    px: "l = 1: Hantel mit zwei Keulen entlang der x-Achse. Die magnetische Quantenzahl legt fest, welche Achse es ist.",
+    py: "l = 1: Hantel mit zwei Keulen entlang der y-Achse. Die magnetische Quantenzahl legt fest, welche Achse es ist.",
+    pz: "l = 1: Hantel mit zwei Keulen entlang der z-Achse. Die magnetische Quantenzahl legt fest, welche Achse es ist."
+  };
+  var pickQn = chips("chips-qn", function (k) {
+    if (vQn) vQn.set(function () { return buildSelector(k); });
+    document.getElementById("hint-qn").textContent = qnHints[k];
+  });
+  pickQn("py");
+
+  /* Hund'sche Regel */
+  var boxesEl = document.getElementById("boxes"), statusEl = document.getElementById("hund-status");
+  var n = 0, MAX = 6;
+  var boxEls = [0, 1, 2].map(function () { var d = document.createElement("div"); d.className = "box"; boxesEl.appendChild(d); return d; });
+  function renderHund() {
+    boxEls.forEach(function (b, i) {
+      var html = "";
+      if (n > i) html += '<span class="up">↑</span>';
+      if (n > i + 3) html += '<span class="down">↓</span>';
+      b.innerHTML = html;
+    });
+    var msg;
+    if (n === 0) msg = "Noch kein Elektron in der 2p-Schale. Füge das erste hinzu.";
+    else if (n < 3) msg = n + " von 6 Elektronen. Jedes neue Elektron nimmt ein leeres Orbital mit Up-Spin, nicht ein halb besetztes.";
+    else if (n === 3) msg = "3 von 6 Elektronen. Alle drei Orbitale sind einfach besetzt, alle mit Up-Spin. Jetzt erst beginnt das Paaren.";
+    else if (n < 6) msg = n + " von 6 Elektronen. Die Orbitale werden nacheinander mit Down-Spin aufgefüllt.";
+    else msg = "6 von 6 Elektronen. Die Schale ist voll: drei Orbitale mit je einem Elektronenpaar.";
+    statusEl.textContent = msg;
+    document.getElementById("hund-add").disabled = n >= MAX;
+    document.getElementById("hund-add").style.opacity = n >= MAX ? 0.5 : 1;
+  }
+  document.getElementById("hund-add").addEventListener("click", function () { if (n < MAX) { n++; renderHund(); } });
+  document.getElementById("hund-reset").addEventListener("click", function () { n = 0; renderHund(); });
+  renderHund();
+
+  /* Bindungen */
+  var vBond = createViewer(document.getElementById("cv-bond"), { z: 7 });
+  var bonds = {
+    h2: {
+      build: buildH2, title: "σ-Bindung: zwei Orbitale überlappen",
+      text: "Jedes Wasserstoffatom bringt ein 1s-Elektron mit. Überlappen die beiden s-Orbitale, entsteht eine σ-Bindung. Ein Orbital fasst höchstens zwei Elektronen, also gehört pro Atom genau eins zur Bindung. Dabei wird aus einem Up-Spin ein Down-Spin."
+    },
+    ch4: {
+      build: buildCH4, title: "Hybridisierung: vier gleiche sp³-Orbitale",
+      text: "Kohlenstoff (1s² 2s² 2p²) hat nur zwei ungepaarte Elektronen, braucht aber vier Bindungen. Ein 2s-Elektron wechselt in ein p-Orbital (aus Down-Spin wird Up-Spin). Dann verschmelzen das 2s- und die drei 2p-Orbitale zu vier gleichwertigen sp³-Orbitalen. Jedes bildet mit dem 1s-Orbital eines H-Atoms eine σ-Bindung."
+    },
+    c2h4: {
+      build: buildC2H4, title: "π-Bindung: seitliche Überlappung",
+      text: "Jedes C-Atom bindet drei Partner (zwei H, ein C) und braucht dafür drei freie Orbitale. Es bildet drei sp²-Orbitale in einer Ebene. Das 2p<sub>z</sub>-Orbital steht senkrecht dazu und bleibt übrig. Die beiden p<sub>z</sub>-Orbitale überlappen schwach über und unter der Ebene: das ist die π-Bindung. σ- und π-Bindung zusammen ergeben die Doppelbindung."
+    },
+    h2o: {
+      build: buildH2O, title: "Übung: Wasser (H₂O)",
+      text: "Wie sind die Elektronen verteilt, und welche Bindungen entstehen? Hinweis: H 1s¹, O 1s² 2s² 2p⁴.",
+      solution: "Sauerstoff hat in den 2p-Orbitalen zwei ungepaarte Elektronen. Jedes überlappt mit dem 1s-Orbital eines Wasserstoffatoms, es entstehen zwei σ-Bindungen. Das 2s-Orbital und das gefüllte 2p-Orbital bleiben als freie Elektronenpaare übrig (violett)."
+    },
+    ch2o: {
+      build: buildCH2O, title: "Übung: Formaldehyd (CH₂O)",
+      text: "Wie sind die Elektronen verteilt, welche Bindungen entstehen, und was passiert mit der Hybridisierung? Hinweis: H 1s¹, O 1s² 2s² 2p⁴, C 1s² 2s² 2p².",
+      solution: "C bindet drei Partner (zwei H, ein O) und bildet dafür drei sp²-Orbitale: zwei σ-Bindungen zu H und eine σ-Bindung zu O. Das übrige 2p<sub>z</sub> von C überlappt seitlich mit einem 2p<sub>z</sub> von O. Das ist die π-Bindung, zusammen mit der σ-Bindung also eine C=O-Doppelbindung. Die freien Elektronenpaare von O liegen in der Ebene (violett)."
+    },
+    c6h6: {
+      build: buildC6H6, title: "Mehr dazu: Kekulés Benzolring (C₆H₆)",
+      text: "Sechs C-Atome bilden einen ebenen Ring mit sp²-Gerüst. Die sechs p<sub>z</sub>-Orbitale überlappen rundherum. Ihre π-Elektronen verteilen sich in Wolken über und unter dem Ring."
+    }
+  };
+  var capEl = document.getElementById("bond-caption");
+  var pickBond = chips("chips-bond", function (k) {
+    var b = bonds[k];
+    if (vBond) vBond.set(b.build);
+    capEl.innerHTML = "<h3>" + b.title + "</h3><p>" + b.text + "</p>" +
+      (b.solution ? "<details><summary>Lösung anzeigen</summary><p>" + b.solution + "</p></details>" : "");
+  });
+  pickBond("h2");
+
+  requestAnimationFrame(frame);
+})();
+</script>
 </body>
 </html>
